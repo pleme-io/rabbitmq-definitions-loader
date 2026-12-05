@@ -17,7 +17,11 @@ permissions:
   contents: write
 
 jobs:
+  resolve:
+    uses: pleme-io/substrate/.github/workflows/runner-resolve.yml@main
+
   binaries:
+    needs: resolve
     strategy:
       fail-fast: false
       matrix:
@@ -25,7 +29,7 @@ jobs:
           - { system: x86_64-linux, suffix: linux-x86_64 }
           # aarch64-linux dropped until an arm builder is in CI (go-modules is
           # platform-stamped, so cross-build needs a real aarch64 builder).
-    runs-on: ubuntu-24.04
+    runs-on: ${{ needs.resolve.outputs.runner }}
     steps:
       - uses: actions/checkout@v4
       - name: Install Nix
